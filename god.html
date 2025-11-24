@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mi lista de animes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --glass: rgba(255,255,255,0.04);
+      --accent:#06b6d4;
+      --accent-2:#0ea5a0;
+      --muted:#9aa6b2;
+      --success:#22c55e;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, Arial, sans-serif;
+      background:
+        radial-gradient(800px 400px at 10% 10%, rgba(6,182,212,0.06), transparent 8%),
+        radial-gradient(700px 300px at 90% 90%, rgba(14,165,160,0.04), transparent 7%),
+        var(--bg);
+      color:#e6eef6;
+      padding:28px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:1100px;
+      margin:auto;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;font-weight:800;color:white;
+      box-shadow:0 8px 30px rgba(6,182,212,0.08);
+      font-size:18px;
+    }
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .layout{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:20px;
+      align-items:start;
+    }
+
+    /* sidebar form */
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid var(--glass);
+      padding:18px;
+      border-radius:12px;
+      box-shadow:0 12px 30px rgba(2,6,23,0.6);
+    }
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type="text"], input[type="number"], select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,0.04);
+      background:transparent;
+      color:inherit;
+      margin-bottom:10px;
+    }
+    .row{display:flex;gap:8px}
+    .row .col{flex:1}
+
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:10px 12px;border-radius:10px;border:0;cursor:pointer;
+      font-weight:700;
+    }
+    .btn.primary{
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:#042024;box-shadow:0 10px 30px rgba(6,182,212,0.12);
+    }
+    .btn.ghost{
+      background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.04);
+    }
+    .hint{font-size:12px;color:var(--muted);margin-top:8px}
+
+    /* grid of cards */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+      gap:16px;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid var(--glass);
+      padding:12px;
+      border-radius:12px;
+      overflow:hidden;
+      position:relative;
+      transition:transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(2,6,23,0.6)}
+    .thumb{
+      height:120px;border-radius:8px;overflow:hidden;margin-bottom:10px;background:#071019;
+    }
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1);transition:transform .6s ease}
+    .card:hover .thumb img{transform:scale(1.06)}
+    .title{font-weight:700;margin:0 0 6px 0}
+    .meta{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+    .badge{
+      padding:6px 8px;border-radius:999px;font-size:12px;font-weight:700;
+    }
+    .badge.visto{background:rgba(34,197,94,0.12);color:var(--success);border:1px solid rgba(34,197,94,0.06)}
+    .badge.viendo{background:rgba(59,130,246,0.08);color:#60a5fa}
+    .badge.pendiente{background:rgba(245,158,11,0.06);color:#f59e0b}
+
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .icon-btn{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px;cursor:pointer;color:var(--muted)}
+    .rating{display:inline-flex;gap:4px;align-items:center}
+
+    /* empty state */
+    .empty{
+      text-align:center;padding:40px;border-radius:12px;color:var(--muted);
+      border:1px dashed rgba(255,255,255,0.03);
+      animation: float .9s ease both;
+    }
+    @keyframes float{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+
+    /* small animation for added card */
+    .card.pop{animation: pop .45s cubic-bezier(.2,.9,.3,1)}
+    @keyframes pop{from{transform:scale(.96) translateY(6px);opacity:0}to{transform:none;opacity:1}}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+    @media (max-width:940px){
+      .layout{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">AN</div>
+        <div>
+          <h1>Mi lista de animes</h1>
+          <p class="lead">Recopila y gestiona los animes que has visto</p>
+        </div>
+      </div>
+      <div>
+        <button id="clearBtn" class="btn ghost" title="Borrar todo">Borrar todo</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="panel" aria-label="Formulario añadir anime">
+        <h3 style="margin-top:0">Añadir / editar anime</h3>
+        <form id="animeForm">
+          <input type="hidden" id="animeId">
+          <label for="title">Título</label>
+          <input id="title" type="text" placeholder="Ej: Attack on Titan" required>
+
+          <div class="row">
+            <div class="col">
+              <label for="watched">Episodios vistos</label>
+              <input id="watched" type="number" min="0" value="0">
+            </div>
+            <div class="col">
+              <label for="total">Total episodios</label>
+              <input id="total" type="number" min="0" placeholder="0 = temporada ongoing">
+            </div>
+          </div>
+
+          <label for="status">Estado</label>
+          <select id="status">
+            <option value="visto">Visto</option>
+            <option value="viendo">Viendo</option>
+            <option value="pendiente">Pendiente</option>
+          </select>
+
+          <label for="rating">Valoración (0-10)</label>
+          <input id="rating" type="number" min="0" max="10" value="8">
+
+          <label for="image">URL imagen (opcional)</label>
+          <input id="image" type="text" placeholder="https://...">
+
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="submit" class="btn primary" id="saveBtn">Guardar</button>
+            <button type="button" id="cancelEdit" class="btn ghost">Cancelar</button>
+          </div>
+
+          <p class="hint">Los datos se guardan localmente en tu navegador.</p>
+        </form>
+      </aside>
+
+      <main>
+        <section id="listWrap">
+          <div id="grid" class="grid" aria-live="polite"></div>
+          <div id="empty" class="empty" style="display:none">
+            <p style="font-size:18px;margin:0 0 8px 0">No hay animes en la lista</p>
+            <p style="margin:0;color:var(--muted)">Añade el primero desde el formulario de la izquierda.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer>Hecho con ❤️ · Datos en localStorage</footer>
+  </div>
+
+  <script>
+    // short utility
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+    const STORAGE = 'animeList_v1';
+    let list = JSON.parse(localStorage.getItem(STORAGE) || '[]');
+
+    const grid = $('#grid');
+    const empty = $('#empty');
+    const form = $('#animeForm');
+    const idField = $('#animeId');
+    const clearBtn = $('#clearBtn');
+
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+    function saveStorage(){
+      localStorage.setItem(STORAGE, JSON.stringify(list));
+    }
+
+    function render(){
+      grid.innerHTML = '';
+      if(list.length === 0){
+        empty.style.display = 'block';
+        return;
+      } else empty.style.display = 'none';
+
+      list.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'card pop';
+        card.dataset.id = item.id;
+
+        const imgURL = item.image || 'data:image/svg+xml;utf8,' + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect width="100%" height="100%" fill="#071019"/><text x="50%" y="50%" fill="#9aa6b2" font-size="24" font-family="Arial" text-anchor="middle" dy=".3em">No image</text></svg>`
+        );
+
+        card.innerHTML = `
+          <div class="thumb"><img src="${imgURL}" alt="${escapeHtml(item.title)}"></div>
+          <div>
+            <h4 class="title">${escapeHtml(item.title)}</h4>
+            <div class="meta">
+              <div class="rating">${renderStars(item.rating)} <small style="color:var(--muted);margin-left:6px">${item.rating}/10</small></div>
+              <div class="badge ${item.status}">${capitalize(item.status)}</div>
+            </div>
+            <div style="margin-top:8px;color:var(--muted);font-size:13px">
+              ${item.watched || 0} / ${item.total || '—'} episodios
+            </div>
+            <div class="actions">
+              <button class="icon-btn" data-act="edit" title="Editar">✏️</button>
+              <button class="icon-btn" data-act="del" title="Eliminar">🗑️</button>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    // helpers
+    function renderStars(n){
+      const full = Math.round(Math.max(0, Math.min(10, Number(n||0))));
+      const count = Math.round(full/2);
+      return '★'.repeat(count) + '☆'.repeat(5-count);
+    }
+    function capitalize(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    // add or update
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const data = {
+        id: idField.value || uid(),
+        title: $('#title').value.trim() || 'Sin título',
+        watched: Number($('#watched').value) || 0,
+        total: $('#total').value ? Number($('#total').value) : '',
+        status: $('#status').value,
+        rating: Number($('#rating').value) || 0,
+        image: $('#image').value.trim() || ''
+      };
+
+      const existing = list.findIndex(i => i.id === data.id);
+      if(existing >= 0){
+        list[existing] = data;
+      } else {
+        list.unshift(data); // newest first
+      }
+      saveStorage();
+      render();
+      form.reset();
+      idField.value = '';
+      $('#rating').value = 8;
+      // small feedback
+      $('#saveBtn').textContent = 'Guardado ✓';
+      setTimeout(()=> $('#saveBtn').textContent = 'Guardar', 900);
+    });
+
+    // delegate actions edit/delete
+    grid.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const act = btn.dataset.act;
+      const card = btn.closest('.card');
+      const id = card && card.dataset.id;
+      if(!id) return;
+
+      if(act === 'edit'){
+        const item = list.find(i => i.id === id);
+        if(!item) return;
+        idField.value = item.id;
+        $('#title').value = item.title;
+        $('#watched').value = item.watched;
+        $('#total').value = item.total;
+        $('#status').value = item.status;
+        $('#rating').value = item.rating;
+        $('#image').value = item.image;
+        window.scrollTo({top:0,behavior:'smooth'});
+      } else if(act === 'del'){
+        if(confirm('Eliminar "' + list.find(i=>i.id===id).title + '"?')){
+          list = list.filter(i => i.id !== id);
+          saveStorage();
+          render();
+        }
+      }
+    });
+
+    // clear all
+    clearBtn.addEventListener('click', () => {
+      if(!list.length) return;
+      if(confirm('Borrar toda la lista? Esta acción no se puede deshacer.')){
+        list = [];
+        saveStorage();
+        render();
+      }
+    });
+
+    // cancel edit
+    $('#cancelEdit').addEventListener('click', () => {
+      form.reset();
+      idField.value = '';
+      $('#rating').value = 8;
+    });
+
+    // initial render
+    render();
+
+    // small improvement: lazy image error handler to fallback
+    grid.addEventListener('error', e => {
+      if(e.target.tagName === 'IMG') e.target.src = '';
+    }, true);
+  </script>
+</body>
+</html>
